@@ -141,4 +141,4 @@ Lagoon-Guardian/
 
 ---
 
-*Lagoon Guardian – A Third-Person 3D Environmental Cleanup Adventure Game.*
+*Lagoon Guardian – A First-Person 3D Environmental Cleanup Adventure Game.*
