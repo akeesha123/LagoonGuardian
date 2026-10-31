@@ -2,7 +2,7 @@
 
 ### A Third-Person 3D Lagoon Cleanup Adventure
 
-**Lagoon Guardian** is a third-person 3D environmental adventure game developed using Unity. Players control a waste-collecting boat, explore polluted lagoon environments, collect floating rubbish, and transport it to a recycling station to restore the environment.
+**Lagoon Guardian** is a first-person 3D environmental adventure game developed using Unity. Players control a waste-collecting boat, explore polluted lagoon environments, collect floating rubbish, and transport it to a recycling station to restore the environment.
 
 The game features three carefully designed levels with increasing difficulty, a marks and penalties system, waste sorting mechanics, and unlockable boat customisation rewards.
 
