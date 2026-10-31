@@ -10,7 +10,7 @@ The game features three carefully designed levels with increasing difficulty, a 
 
 The player becomes a Lagoon Guardian and receives a mission from a local conservation team to clean a polluted lagoon.
 
-Using a third-person camera perspective, players navigate a waste-collecting boat through the lagoon and complete environmental cleanup missions.
+Using a First-person camera perspective, players navigate a waste-collecting boat through the lagoon and complete environmental cleanup missions.
 
 ### Main Gameplay Cycle
 
@@ -92,7 +92,7 @@ Players must sort collected rubbish into the correct recycling bins.
 | System              | Description                                       |
 | ------------------- | ------------------------------------------------- |
 | Boat Movement       | Controls boat movement and steering.              |
-| Third-Person Camera | Follows the boat from a third-person perspective. |
+| First-Person Camera | Follows the boat from a First-person perspective. |
 | Waste Collection    | Detects and collects floating rubbish.            |
 | Waste Categories    | Identifies different types of waste.              |
 | Recycling Station   | Handles waste delivery and sorting.               |
@@ -123,7 +123,7 @@ Lagoon-Guardian/
 
 * [ ] Create the lagoon environment.
 * [ ] Implement boat movement and steering.
-* [ ] Implement third-person camera.
+* [ ] Implement First-person camera.
 * [ ] Implement floating rubbish collection.
 * [ ] Create waste categories.
 * [ ] Develop the recycling station.
@@ -142,3 +142,16 @@ Lagoon-Guardian/
 ---
 
 *Lagoon Guardian – A First-Person 3D Environmental Cleanup Adventure Game.*
+
+
+## 👥Our Team Members
+
+| Role                 | Name              | Index Number |
+| -------------------- | ----------------- | ------------ |
+| Producer and QA Lead | R. Riksigan       | FC231005     |
+| Design Lead          | K. M. Rashmi      | FC231009     |
+| Technical Lead       | I. A. H. Madushan | FC231007     |
+| Art and Audio Lead   | A. A. Shaini      | FC231035     |
+
+
+
