@@ -6,10 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/LagoonEnvironment.unity
-    guid: 3c52ff003b55fc14fb19f9f6f905ad75
+    path: Assets/Scenes/MainMenu.unity
+    guid: a979b718490acbe47958705d8fdd94f0
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/StoryIntroduction.unity
+    guid: fd5433a26e991b24c85e3a5e280b7448
+  - enabled: 1
+    path: Assets/Scenes/StartQuestion.unity
+    guid: be963de677ea22145a3b9952f86e2572
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
