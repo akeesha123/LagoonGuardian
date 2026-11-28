@@ -928,7 +928,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ff35e76cd65cf74cbfb64130ed1588d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntroVideoController
-  videoPlayer: {fileID: 0}
+  videoPlayer: {fileID: 1152582287}
   skipButton: {fileID: 872895144}
   continueButton: {fileID: 337719994}
 --- !u!1 &1229702972
