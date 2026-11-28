@@ -14,5 +14,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/StartQuestion.unity
     guid: be963de677ea22145a3b9952f86e2572
+  - enabled: 1
+    path: Assets/Scenes/Level1Introduction.unity
+    guid: 9a50496a5cd1ed44e9e80827f08eb798
+  - enabled: 1
+    path: Assets/Scenes/Lagoon_Level1_New.unity
+    guid: 55efb1afbf379d44bab530adf158e0aa
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
