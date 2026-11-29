@@ -8,12 +8,25 @@ public class IntroVideoController : MonoBehaviour
     public VideoPlayer videoPlayer;
     public Button skipButton;
     public Button continueButton;
-
+    public Image coverImage;
     void Start()
     {
+        coverImage.gameObject.SetActive(true);
         continueButton.gameObject.SetActive(false);
 
+        videoPlayer.playOnAwake = false;
+        videoPlayer.waitForFirstFrame = true;
+
+        videoPlayer.prepareCompleted += OnVideoPrepared;
         videoPlayer.loopPointReached += OnVideoFinished;
+
+        videoPlayer.Prepare();
+    }
+
+    void OnVideoPrepared(VideoPlayer vp)
+    {
+        coverImage.gameObject.SetActive(false);
+        videoPlayer.Play();
     }
 
     void OnVideoFinished(VideoPlayer vp)
@@ -36,5 +49,14 @@ public class IntroVideoController : MonoBehaviour
     public void ContinueToQuestion()
     {
         SceneManager.LoadScene("StartQuestion");
+    }
+
+    void OnDestroy()
+    {
+        if (videoPlayer != null)
+        {
+            videoPlayer.prepareCompleted -= OnVideoPrepared;
+            videoPlayer.loopPointReached -= OnVideoFinished;
+        }
     }
 }

@@ -1,14 +1,14 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class StartQuestionController : MonoBehaviour
+public class StartQuestionManager : MonoBehaviour
 {
-    public void StartGame()
+    public void YesButton()
     {
-        SceneManager.LoadScene("LevelSelection");
+        SceneManager.LoadScene("Level1Introduction");
     }
 
-    public void ReturnToMenu()
+    public void NoButton()
     {
         SceneManager.LoadScene("MainMenu");
     }
