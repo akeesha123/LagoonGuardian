@@ -13429,7 +13429,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Level2ObstaclePenalty
   marks: 100
   obstaclePenalty: 5
-  targetRubbishCount: 1
+  targetRubbishCount: 20
   timeLimitSeconds: 180
   nextLevelSceneName: Lagoon_Level3
   videoScreenObject: {fileID: 726945160}
