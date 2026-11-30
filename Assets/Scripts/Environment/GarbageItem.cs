@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class GarbageItem : MonoBehaviour
 {
     public string itemName;
-    public float collectDistance = 6f;
+    public float collectDistance = 12f;
 
     private Transform boat;
     private GarbageCollectionManager manager;
@@ -25,6 +25,9 @@ public class GarbageItem : MonoBehaviour
         if (collected || boat == null || manager == null)
             return;
 
+        if (!manager.CanCollect)
+            return;
+
         float distance = Vector3.Distance(
             boat.position,
             transform.position
@@ -36,11 +39,10 @@ public class GarbageItem : MonoBehaviour
                 Keyboard.current.eKey.wasPressedThisFrame)
             {
                 collected = true;
-                manager.CollectGarbage(itemName);
-                gameObject.SetActive(false);
+
+                manager.CollectGarbage(itemName, gameObject);
 
                 Debug.Log("Collected: " + itemName);
-                Debug.Log(itemName + " Distance: " + distance);
             }
         }
     }
