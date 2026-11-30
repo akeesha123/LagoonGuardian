@@ -5355,7 +5355,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+  m_Color: {r: 0.19607843, g: 0.19607843, b: 0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5364,10 +5364,10 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 14
-    m_FontStyle: 0
+    m_FontSize: 20
+    m_FontStyle: 3
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 2
     m_MaxSize: 40
     m_Alignment: 0
     m_AlignByGeometry: 0
@@ -5375,7 +5375,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'Marks: 100 | Time: 180s'
+  m_Text: 'Marks: 0 | Time: 180s'
 --- !u!222 &536744332
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -13681,6 +13681,30 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Untagged
       objectReference: {fileID: 0}
+    - target: {fileID: 4577190591494298278, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 4577190591494298278, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 99.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4577190591494298278, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4577190591494298278, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 9.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4588793900498999768, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_Size.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4588793900498999768, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_Size.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4699212061417597522, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
       propertyPath: m_LocalScale.x
       value: 18
@@ -13700,6 +13724,22 @@ PrefabInstance:
     - target: {fileID: 4894575454014008183, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
       propertyPath: m_LocalPosition.y
       value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4970140136097238674, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 4970140136097238674, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4970140136097238674, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4970140136097238674, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 179.7
       objectReference: {fileID: 0}
     - target: {fileID: 5017147608330127063, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
       propertyPath: m_TagString
@@ -13757,6 +13797,14 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Untagged
       objectReference: {fileID: 0}
+    - target: {fileID: 6943980674349814062, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 6943980674349814062, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 190.4
+      objectReference: {fileID: 0}
     - target: {fileID: 7032726949331286103, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
       propertyPath: m_TagString
       value: Untagged
@@ -13800,6 +13848,18 @@ PrefabInstance:
     - target: {fileID: 7098334973362405325, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7635418159398782175, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 7635418159398782175, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 49.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7635418159398782175, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5.2
       objectReference: {fileID: 0}
     - target: {fileID: 7697376662849413869, guid: 76bb182e6facdaa4d9b7b89fec91366c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -14143,8 +14203,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3ac0fa96b89b07498a626fdf62c82e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Level2BoatController
-  moveSpeed: 14
-  turnSpeed: 80
+  moveSpeed: 12
+  turnSpeed: 50
   useUpAsForward: 1
   invertForward: 1
 --- !u!54 &1111302753
@@ -14213,6 +14273,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RubbishCollector
   rubbishTag: Rubbish
+  collectSound: {fileID: 8300000, guid: e215838f631c8d1458d05bf35a36011e, type: 3}
+  soundVolume: 1
+  playAtCamera: 1
 --- !u!114 &1111302759
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14225,9 +14288,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ba6feab56db2fb439dda31c53ae3711, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Level2ObstaclePenalty
-  marks: 100
+  marks: 0
   obstaclePenalty: 5
-  targetRubbishCount: 1
+  targetRubbishCount: 20
   timeLimitSeconds: 180
   nextLevelSceneName: Lagoon_Level3
   videoScreenObject: {fileID: 726945160}
@@ -18368,6 +18431,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RubbishCollector
   rubbishTag: Rubbish
+  collectSound: {fileID: 0}
+  soundVolume: 1
+  playAtCamera: 1
 --- !u!114 &1424066262
 MonoBehaviour:
   m_ObjectHideFlags: 0
