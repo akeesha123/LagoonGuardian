@@ -16,8 +16,7 @@ public class BoatController : MonoBehaviour
         rb = GetComponent<Rigidbody>();
 
         rb.useGravity = false;
-        rb.isKinematic = false;
-        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        rb.isKinematic = true;
         rb.constraints =
             RigidbodyConstraints.FreezePositionY |
             RigidbodyConstraints.FreezeRotationX |
@@ -48,16 +47,6 @@ public class BoatController : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (moveInput == 0f)
-        {
-            rb.linearVelocity = Vector3.zero;
-        }
-
-        if (turnInput == 0f)
-        {
-            rb.angularVelocity = Vector3.zero;
-        }
-
         Vector3 movement =
             transform.forward * moveInput * moveSpeed * Time.fixedDeltaTime;
 
