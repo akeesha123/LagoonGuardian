@@ -1,5 +1,12 @@
 using UnityEngine;
 
+public enum WasteCategory
+{
+    Plastic,
+    Metal,
+    General
+}
+
 public class RubbishCollector : MonoBehaviour
 {
     [Header("Rubbish Settings")]
@@ -44,14 +51,35 @@ public class RubbishCollector : MonoBehaviour
 
     private void Collect(GameObject rubbishObj)
     {
+        WasteCategory category = DetectCategory(rubbishObj);
+        string itemName = rubbishObj.name;
+
         PlayCollectSound(rubbishObj.transform.position);
 
         if (level2Manager != null)
         {
-            level2Manager.AddRubbish();
+            level2Manager.AddRubbish(category, itemName);
         }
 
         Destroy(rubbishObj);
+    }
+
+    private WasteCategory DetectCategory(GameObject obj)
+    {
+        string lowerName = obj.name.ToLower();
+        string lowerTag = obj.tag.ToLower();
+
+        if (lowerName.Contains("plastic") || lowerName.Contains("bottle") || lowerName.Contains("bag") || lowerTag.Contains("plastic"))
+        {
+            return WasteCategory.Plastic;
+        }
+
+        if (lowerName.Contains("metal") || lowerName.Contains("can") || lowerName.Contains("tin") || lowerName.Contains("wire") || lowerTag.Contains("metal"))
+        {
+            return WasteCategory.Metal;
+        }
+
+        return WasteCategory.General;
     }
 
     private void PlayCollectSound(Vector3 fallbackPos)
