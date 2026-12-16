@@ -11437,9 +11437,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Level2ObstaclePenalty
   marks: 100
+  maxLives: 3
   obstaclePenalty: 5
+  obstacleHitCooldown: 0.8
   targetRubbishCount: 20
   timeLimitSeconds: 180
+  heartSprite: {fileID: 0}
+  activeHeartColor: {r: 0.95, g: 0.16, b: 0.24, a: 1}
+  lostHeartColor: {r: 0.25, g: 0.28, b: 0.34, a: 0.45}
   correctSortBonus: 5
   wrongSortPenalty: 5
   timeLimitBonus: 5
@@ -11450,13 +11455,15 @@ MonoBehaviour:
   pullToBagDuration: 0.8
   pullArcHeight: 0.65
   handOverDuration: 0.9
-  handOverHeightOffset: 0.35
-  plasticBinSprite: {fileID: 0}
-  metalBinSprite: {fileID: 0}
-  generalBinSprite: {fileID: 0}
-  plasticItemSprite: {fileID: 0}
-  metalItemSprite: {fileID: 0}
-  generalItemSprite: {fileID: 0}
+  handOverPositionOffset: {x: 0, y: 0.35, z: 0}
+  plasticBinSprite: {fileID: -2227294742669426013, guid: f18ec1530a71f5942a584758c9f3f43f, type: 3}
+  metalBinSprite: {fileID: -2496040466669729985, guid: 669628b38e7109d41af6626173368435, type: 3}
+  generalBinSprite: {fileID: 8957324059118975939, guid: a3b08ecf80d5699459a219722bb38bb6, type: 3}
+  plasticItemSprite: {fileID: 8420485207997377320, guid: ae5f8613befaba247a7ed2fefbed8c63, type: 3}
+  metalItemSprite: {fileID: 3573036208370857778, guid: e7c503ba1d4992c43a87157741bb95d3, type: 3}
+  generalItemSprite: {fileID: 532282208441007744, guid: 23104a8b7664689438aa0d0e41eafb11, type: 3}
+  sortDropSound: {fileID: 0}
+  sortDropSoundVolume: 0.9
   autoProceedFromSummary: 0
   summaryAutoDelaySeconds: 3
   nextLevelSceneName: Lagoon_Level3
@@ -14546,9 +14553,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Level2ObstaclePenalty
   marks: 0
+  maxLives: 3
   obstaclePenalty: 5
-  targetRubbishCount: 1
+  obstacleHitCooldown: 0.8
+  targetRubbishCount: 20
   timeLimitSeconds: 180
+  heartSprite: {fileID: 0}
+  activeHeartColor: {r: 0.95, g: 0.16, b: 0.24, a: 1}
+  lostHeartColor: {r: 0.25, g: 0.28, b: 0.34, a: 0.45}
   correctSortBonus: 5
   wrongSortPenalty: 5
   timeLimitBonus: 5
@@ -14559,13 +14571,15 @@ MonoBehaviour:
   pullToBagDuration: 0.45
   pullArcHeight: 0.65
   handOverDuration: 0.9
-  handOverHeightOffset: 0.35
-  plasticBinSprite: {fileID: 0}
-  metalBinSprite: {fileID: 0}
-  generalBinSprite: {fileID: 0}
-  plasticItemSprite: {fileID: 0}
-  metalItemSprite: {fileID: 0}
-  generalItemSprite: {fileID: 0}
+  handOverPositionOffset: {x: 0, y: 0.35, z: 0}
+  plasticBinSprite: {fileID: 3573036208370857778, guid: e7c503ba1d4992c43a87157741bb95d3, type: 3}
+  metalBinSprite: {fileID: 8420485207997377320, guid: ae5f8613befaba247a7ed2fefbed8c63, type: 3}
+  generalBinSprite: {fileID: 532282208441007744, guid: 23104a8b7664689438aa0d0e41eafb11, type: 3}
+  plasticItemSprite: {fileID: -2227294742669426013, guid: f18ec1530a71f5942a584758c9f3f43f, type: 3}
+  metalItemSprite: {fileID: -2496040466669729985, guid: 669628b38e7109d41af6626173368435, type: 3}
+  generalItemSprite: {fileID: 8957324059118975939, guid: a3b08ecf80d5699459a219722bb38bb6, type: 3}
+  sortDropSound: {fileID: 8300000, guid: e215838f631c8d1458d05bf35a36011e, type: 3}
+  sortDropSoundVolume: 0.9
   autoProceedFromSummary: 0
   summaryAutoDelaySeconds: 3
   nextLevelSceneName: Lagoon_Level3
@@ -18689,9 +18703,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Level2ObstaclePenalty
   marks: 100
+  maxLives: 3
   obstaclePenalty: 5
+  obstacleHitCooldown: 0.8
   targetRubbishCount: 20
   timeLimitSeconds: 180
+  heartSprite: {fileID: 0}
+  activeHeartColor: {r: 0.95, g: 0.16, b: 0.24, a: 1}
+  lostHeartColor: {r: 0.25, g: 0.28, b: 0.34, a: 0.45}
   correctSortBonus: 5
   wrongSortPenalty: 5
   timeLimitBonus: 5
@@ -18702,13 +18721,15 @@ MonoBehaviour:
   pullToBagDuration: 0.45
   pullArcHeight: 0.65
   handOverDuration: 0.9
-  handOverHeightOffset: 0.35
+  handOverPositionOffset: {x: 0, y: 0.35, z: 0}
   plasticBinSprite: {fileID: 0}
   metalBinSprite: {fileID: 0}
   generalBinSprite: {fileID: 0}
   plasticItemSprite: {fileID: 0}
   metalItemSprite: {fileID: 0}
   generalItemSprite: {fileID: 0}
+  sortDropSound: {fileID: 0}
+  sortDropSoundVolume: 0.9
   autoProceedFromSummary: 0
   summaryAutoDelaySeconds: 3
   nextLevelSceneName: Lagoon_Level3

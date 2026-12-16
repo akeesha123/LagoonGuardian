@@ -12,9 +12,18 @@ public class Level2ObstaclePenalty : MonoBehaviour
 {
     [Header("Level 2 Settings")]
     public int marks = 100;
+    public int maxLives = 3;
     public int obstaclePenalty = 5;
+    public float obstacleHitCooldown = 0.8f;
     public int targetRubbishCount = 20;
     public float timeLimitSeconds = 180f;
+
+    [Header("Hearts & Game Over UI")]
+    [Tooltip("Hiswa thibunoth smooth red heart sprite ekak auto hadenawa")]
+    public Sprite heartSprite;
+
+    public Color activeHeartColor = new Color(0.96f, 0.20f, 0.30f, 1f);
+    public Color lostHeartColor = new Color(0.32f, 0.38f, 0.48f, 0.42f);
 
     [Header("Sorting & Time Bonus Marks")]
     public int correctSortBonus = 5;
@@ -43,18 +52,26 @@ public class Level2ObstaclePenalty : MonoBehaviour
     [Tooltip("Bag eka collector ge atha gawata drag wela yanna ganna welawa")]
     public float handOverDuration = 1.0f;
 
-    [Tooltip("Hand position ekata sapekshawa bag eka thawa kochchara ihalata (Y) yanna oneda")]
-    public float handOverHeightOffset = 0.35f;
+    [Tooltip("Hand position ekata sapekshawa bag eka yana position offset eka (X, Y, Z)")]
+    public Vector3 handOverPositionOffset = new Vector3(0f, 0.35f, 0f);
 
-    [Header("Real Waste & Bin Sprites (Optional Override)")]
-    [Tooltip("Hiswa thibunoth script ekenma auto icon hadenawa")]
+    [Header("Real Waste & Bin Sprites (PNG / Sprite Drag Karanna)")]
+    [Tooltip("Hiswa thibunoth detailed bin graphic auto hadenawa")]
     public Sprite plasticBinSprite;
     public Sprite metalBinSprite;
     public Sprite generalBinSprite;
 
+    [Tooltip("Hiswa thibunoth detailed waste item graphic auto hadenawa")]
     public Sprite plasticItemSprite;
     public Sprite metalItemSprite;
     public Sprite generalItemSprite;
+
+    [Header("Sorting Drop Sound")]
+    [Tooltip("Kunu item ekak bin ekata watunama play wena sound clip eka (hiswa thibunoth auto pop sound play wenawa)")]
+    public AudioClip sortDropSound;
+
+    [Range(0f, 1f)]
+    public float sortDropSoundVolume = 0.9f;
 
     [Header("Summary Before Video")]
     [Tooltip("Video ekata kalin summary eka auto video ekata yanna one nam tick karanna")]
@@ -110,8 +127,6 @@ public class Level2ObstaclePenalty : MonoBehaviour
         private RectTransform rectTransform;
         private CanvasGroup canvasGroup;
         private Vector2 startAnchoredPos;
-        private Color originalColor;
-        private Image bgImage;
 
         public void Initialize(Level2ObstaclePenalty ownerManager, int index, WasteCategory category, Canvas canvas)
         {
@@ -121,26 +136,23 @@ public class Level2ObstaclePenalty : MonoBehaviour
             rootCanvas = canvas;
 
             rectTransform = GetComponent<RectTransform>();
-            bgImage = GetComponent<Image>();
-            originalColor = bgImage.color;
-
             canvasGroup = gameObject.AddComponent<CanvasGroup>();
         }
 
-        public void SetPlacedInBin(WasteCategory binCat, Vector2 binSlotAnchoredPos)
+        public void ConsumeIntoBin(WasteCategory binCat)
         {
             placedCategory = binCat;
-            rectTransform.anchoredPosition = binSlotAnchoredPos;
-            if (bgImage != null)
+            if (owner != null)
             {
-                bgImage.color = new Color(0.10f, 0.18f, 0.29f, 0.98f);
+                owner.PlaySortDropSound();
+                owner.OnRubbishCardStateChanged();
             }
-            owner.OnRubbishCardStateChanged();
+            gameObject.SetActive(false);
         }
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            if (owner == null || !owner.isSortingActive) return;
+            if (owner == null || !owner.isSortingActive || placedCategory.HasValue) return;
 
             startAnchoredPos = rectTransform.anchoredPosition;
             canvasGroup.blocksRaycasts = false;
@@ -149,31 +161,25 @@ public class Level2ObstaclePenalty : MonoBehaviour
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (owner == null || !owner.isSortingActive || rootCanvas == null) return;
+            if (owner == null || !owner.isSortingActive || placedCategory.HasValue || rootCanvas == null) return;
 
             rectTransform.anchoredPosition += eventData.delta / rootCanvas.scaleFactor;
         }
 
         public void OnEndDrag(PointerEventData eventData)
         {
-            if (owner == null || !owner.isSortingActive) return;
+            if (owner == null || !owner.isSortingActive || placedCategory.HasValue) return;
 
             canvasGroup.blocksRaycasts = true;
 
-            WasteCategory? droppedBin = owner.GetBinUnderScreenPosition(eventData.position, this, out Vector2 targetPos);
+            WasteCategory? droppedBin = owner.GetBinUnderScreenPosition(eventData.position);
             if (droppedBin.HasValue)
             {
-                SetPlacedInBin(droppedBin.Value, targetPos);
+                ConsumeIntoBin(droppedBin.Value);
             }
             else
             {
-                placedCategory = null;
                 rectTransform.anchoredPosition = startAnchoredPos;
-                if (bgImage != null)
-                {
-                    bgImage.color = originalColor;
-                }
-                owner.OnRubbishCardStateChanged();
             }
         }
     }
@@ -183,7 +189,10 @@ public class Level2ObstaclePenalty : MonoBehaviour
     private readonly Dictionary<WasteCategory, RectTransform> binRects = new Dictionary<WasteCategory, RectTransform>();
     private readonly Dictionary<string, Sprite> generatedSprites = new Dictionary<string, Sprite>();
     private readonly HashSet<GameObject> consumingRubbishObjects = new HashSet<GameObject>();
+    private readonly List<Image> heartImages = new List<Image>();
 
+    private int currentLives;
+    private float nextAllowedObstacleHitTime = 0f;
     private bool isSortingActive = false;
     private bool isHandingOverBag = false;
     private int collectedRubbish = 0;
@@ -195,8 +204,22 @@ public class Level2ObstaclePenalty : MonoBehaviour
     private Vector3 bagBaseLocalPos;
     private Quaternion bagBaseLocalRot;
 
+    private AudioSource sfxAudioSource;
+    private AudioClip fallbackDropClip;
+
     private CursorLockMode previousLockMode;
     private bool previousCursorVisible;
+
+    private GameObject hudContainerObj;
+    private Text hudMarksText;
+    private Text hudRubbishText;
+    private Text hudTimeText;
+    private Text hudBannerText;
+
+    private GameObject heartsBarObj;
+    private GameObject gameOverCardObj;
+    private Text gameOverReasonText;
+    private Button retryGameButton;
 
     private GameObject goToLevel3ButtonObj;
     private Button goToLevel3Button;
@@ -217,11 +240,16 @@ public class Level2ObstaclePenalty : MonoBehaviour
 
     private void Start()
     {
+        currentLives = Mathf.Max(1, maxLives);
         remainingTime = timeLimitSeconds;
         SetupBoatBagReference();
+        SetupDropAudio();
 
         EnsureEventSystemExists();
         EnsureProceduralSpritesReady();
+        CreateStyledHudAtRuntime();
+        CreateTopHeartsBarAtRuntime();
+        CreateGameOverUIAtRuntime();
         CreateGoToLevel3ButtonAtRuntime();
         CreateSortingUIAtRuntime();
         CreateSummaryCardAtRuntime();
@@ -240,6 +268,7 @@ public class Level2ObstaclePenalty : MonoBehaviour
             recycleVideoPlayer.loopPointReached += OnRecycleVideoFinished;
         }
 
+        RefreshHeartsVisuals();
         UpdateStatusUI();
     }
 
@@ -263,6 +292,385 @@ public class Level2ObstaclePenalty : MonoBehaviour
         if (continueToVideoButton != null)
         {
             continueToVideoButton.onClick.RemoveListener(OnContinueFromSummaryClicked);
+        }
+
+        if (retryGameButton != null)
+        {
+            retryGameButton.onClick.RemoveListener(RestartCurrentLevel);
+        }
+    }
+
+    private void CreateStyledHudAtRuntime()
+    {
+        if (statusText != null)
+        {
+            statusText.gameObject.SetActive(false);
+        }
+
+        if (hudContainerObj != null) return;
+
+        GameObject existing = GameObject.Find("Level2StyledHUD");
+        if (existing != null)
+        {
+            Destroy(existing);
+        }
+
+        Canvas targetCanvas = GetOrCreateCanvas();
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        hudContainerObj = new GameObject("Level2StyledHUD");
+        hudContainerObj.transform.SetParent(targetCanvas.transform, false);
+
+        RectTransform hudRect = hudContainerObj.AddComponent<RectTransform>();
+        hudRect.anchorMin = new Vector2(0f, 1f);
+        hudRect.anchorMax = new Vector2(0f, 1f);
+        hudRect.pivot = new Vector2(0f, 1f);
+        hudRect.anchoredPosition = new Vector2(18f, -14f);
+        hudRect.sizeDelta = new Vector2(540f, 52f);
+
+        Image hudBg = hudContainerObj.AddComponent<Image>();
+        hudBg.color = new Color(0.05f, 0.10f, 0.18f, 0.82f);
+
+        hudMarksText = CreateHudSlotText(hudContainerObj.transform, "MarksSlot",
+            new Vector2(0.02f, 0.08f), new Vector2(0.32f, 0.92f),
+            new Color(1.00f, 0.85f, 0.28f, 1f), font);
+
+        hudRubbishText = CreateHudSlotText(hudContainerObj.transform, "RubbishSlot",
+            new Vector2(0.34f, 0.08f), new Vector2(0.70f, 0.92f),
+            new Color(0.42f, 0.94f, 0.68f, 1f), font);
+
+        hudTimeText = CreateHudSlotText(hudContainerObj.transform, "TimeSlot",
+            new Vector2(0.72f, 0.08f), new Vector2(0.98f, 0.92f),
+            new Color(0.62f, 0.88f, 1.00f, 1f), font);
+
+        GameObject bannerGO = new GameObject("HudAlertBanner");
+        bannerGO.transform.SetParent(targetCanvas.transform, false);
+        RectTransform bannerRect = bannerGO.AddComponent<RectTransform>();
+        bannerRect.anchorMin = new Vector2(0.5f, 1f);
+        bannerRect.anchorMax = new Vector2(0.5f, 1f);
+        bannerRect.pivot = new Vector2(0.5f, 1f);
+        bannerRect.anchoredPosition = new Vector2(0f, -72f);
+        bannerRect.sizeDelta = new Vector2(660f, 38f);
+
+        Image bannerBg = bannerGO.AddComponent<Image>();
+        bannerBg.color = new Color(0.06f, 0.14f, 0.24f, 0.88f);
+
+        GameObject bTxtGO = new GameObject("BannerText");
+        bTxtGO.transform.SetParent(bannerGO.transform, false);
+        RectTransform bTxtRect = bTxtGO.AddComponent<RectTransform>();
+        bTxtRect.anchorMin = Vector2.zero;
+        bTxtRect.anchorMax = Vector2.one;
+        bTxtRect.offsetMin = new Vector2(12f, 2f);
+        bTxtRect.offsetMax = new Vector2(-12f, -2f);
+
+        hudBannerText = bTxtGO.AddComponent<Text>();
+        hudBannerText.alignment = TextAnchor.MiddleCenter;
+        hudBannerText.color = new Color(1.00f, 0.92f, 0.45f, 1f);
+        hudBannerText.fontSize = 17;
+        hudBannerText.fontStyle = FontStyle.Bold;
+        hudBannerText.font = font;
+        bannerGO.SetActive(false);
+    }
+
+    private Text CreateHudSlotText(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Color color, Font font)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.AddComponent<RectTransform>();
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        Text txt = go.AddComponent<Text>();
+        txt.alignment = TextAnchor.MiddleCenter;
+        txt.color = color;
+        txt.fontSize = 18;
+        txt.fontStyle = FontStyle.Bold;
+        txt.font = font;
+        return txt;
+    }
+
+    private Sprite GetEffectiveHeartSprite()
+    {
+        if (heartSprite != null) return heartSprite;
+
+        if (!generatedSprites.ContainsKey("Heart"))
+        {
+            generatedSprites["Heart"] = BuildSmoothHeartSprite();
+        }
+        return generatedSprites["Heart"];
+    }
+
+    private Sprite BuildSmoothHeartSprite()
+    {
+        int size = 128;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        Color clear = new Color(0, 0, 0, 0);
+        Color heartRed = new Color(0.96f, 0.18f, 0.28f, 1f);
+        Color darkEdge = new Color(0.62f, 0.06f, 0.14f, 1f);
+        Color shine = new Color(1.00f, 0.72f, 0.76f, 1f);
+
+        Vector2 leftLobeCenter = new Vector2(44f, 76f);
+        Vector2 rightLobeCenter = new Vector2(84f, 76f);
+        float lobeRadius = 24f;
+
+        Vector2 vTopLeft = new Vector2(20f, 76f);
+        Vector2 vTopRight = new Vector2(108f, 76f);
+        Vector2 vTip = new Vector2(64f, 20f);
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                Vector2 p = new Vector2(x, y);
+                bool inLeftLobe = Vector2.Distance(p, leftLobeCenter) <= lobeRadius;
+                bool inRightLobe = Vector2.Distance(p, rightLobeCenter) <= lobeRadius;
+                bool inLowerTri = PointInTriangle(p, vTopLeft, vTopRight, vTip) && (y <= 78f);
+
+                bool inside = inLeftLobe || inRightLobe || inLowerTri;
+                if (!inside)
+                {
+                    tex.SetPixel(x, y, clear);
+                    continue;
+                }
+
+                float distLeftEdge = lobeRadius - Vector2.Distance(p, leftLobeCenter);
+                float distRightEdge = lobeRadius - Vector2.Distance(p, rightLobeCenter);
+                bool nearRim = (inLeftLobe && distLeftEdge < 2.2f) || (inRightLobe && distRightEdge < 2.2f);
+                bool isShine = Vector2.Distance(p, new Vector2(38f, 84f)) <= 6.5f;
+
+                if (isShine)
+                    tex.SetPixel(x, y, shine);
+                else if (nearRim)
+                    tex.SetPixel(x, y, darkEdge);
+                else
+                    tex.SetPixel(x, y, heartRed);
+            }
+        }
+
+        tex.Apply();
+        tex.filterMode = FilterMode.Bilinear;
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    private bool PointInTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+    {
+        float d1 = Sign(p, a, b);
+        float d2 = Sign(p, b, c);
+        float d3 = Sign(p, c, a);
+        bool hasNeg = (d1 < 0f) || (d2 < 0f) || (d3 < 0f);
+        bool hasPos = (d1 > 0f) || (d2 > 0f) || (d3 > 0f);
+        return !(hasNeg && hasPos);
+    }
+
+    private float Sign(Vector2 p1, Vector2 p2, Vector2 p3)
+    {
+        return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+    }
+
+    private void CreateTopHeartsBarAtRuntime()
+    {
+        if (heartsBarObj != null) return;
+
+        GameObject existing = GameObject.Find("HeartsTopBar");
+        if (existing != null)
+        {
+            Destroy(existing);
+        }
+
+        Canvas targetCanvas = GetOrCreateCanvas();
+        int count = Mathf.Max(1, maxLives);
+        float heartSize = 36f;
+        float spacing = 8f;
+        float padX = 16f;
+        float totalWidth = count * heartSize + Mathf.Max(0, count - 1) * spacing + padX * 2f;
+
+        heartsBarObj = new GameObject("HeartsTopBar");
+        heartsBarObj.transform.SetParent(targetCanvas.transform, false);
+
+        RectTransform barRect = heartsBarObj.AddComponent<RectTransform>();
+        barRect.anchorMin = new Vector2(1f, 1f);
+        barRect.anchorMax = new Vector2(1f, 1f);
+        barRect.pivot = new Vector2(1f, 1f);
+        barRect.anchoredPosition = new Vector2(-18f, -14f);
+        barRect.sizeDelta = new Vector2(totalWidth, 52f);
+
+        Image barBg = heartsBarObj.AddComponent<Image>();
+        barBg.color = new Color(0.05f, 0.10f, 0.18f, 0.82f);
+
+        heartImages.Clear();
+        Sprite spriteToUse = GetEffectiveHeartSprite();
+
+        for (int i = 0; i < count; i++)
+        {
+            GameObject hGO = new GameObject($"Heart_{i + 1}");
+            hGO.transform.SetParent(heartsBarObj.transform, false);
+
+            RectTransform hRect = hGO.AddComponent<RectTransform>();
+            hRect.anchorMin = new Vector2(0f, 0.5f);
+            hRect.anchorMax = new Vector2(0f, 0.5f);
+            hRect.pivot = new Vector2(0f, 0.5f);
+            hRect.sizeDelta = new Vector2(heartSize, heartSize);
+            hRect.anchoredPosition = new Vector2(padX + i * (heartSize + spacing), 0f);
+
+            Image hImg = hGO.AddComponent<Image>();
+            hImg.sprite = spriteToUse;
+            hImg.preserveAspect = true;
+            hImg.color = activeHeartColor;
+
+            heartImages.Add(hImg);
+        }
+    }
+
+    private void RefreshHeartsVisuals()
+    {
+        for (int i = 0; i < heartImages.Count; i++)
+        {
+            if (heartImages[i] == null) continue;
+            bool isAlive = i < currentLives;
+            heartImages[i].color = isAlive ? activeHeartColor : lostHeartColor;
+            heartImages[i].transform.localScale = isAlive ? Vector3.one : Vector3.one * 0.85f;
+        }
+    }
+
+    private void CreateGameOverUIAtRuntime()
+    {
+        if (gameOverCardObj != null) return;
+
+        GameObject existing = GameObject.Find("GameOverCard");
+        if (existing != null)
+        {
+            Destroy(existing);
+        }
+
+        Canvas targetCanvas = GetOrCreateCanvas();
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        gameOverCardObj = new GameObject("GameOverCard");
+        gameOverCardObj.transform.SetParent(targetCanvas.transform, false);
+        gameOverCardObj.transform.SetAsLastSibling();
+
+        RectTransform cardRect = gameOverCardObj.AddComponent<RectTransform>();
+        cardRect.anchorMin = new Vector2(0.5f, 0.5f);
+        cardRect.anchorMax = new Vector2(0.5f, 0.5f);
+        cardRect.pivot = new Vector2(0.5f, 0.5f);
+        cardRect.sizeDelta = new Vector2(540f, 280f);
+        cardRect.anchoredPosition = Vector2.zero;
+
+        Image cardBg = gameOverCardObj.AddComponent<Image>();
+        cardBg.color = new Color(0.05f, 0.09f, 0.16f, 0.96f);
+
+        GameObject titleGO = new GameObject("GameOverTitle");
+        titleGO.transform.SetParent(gameOverCardObj.transform, false);
+        RectTransform titleRect = titleGO.AddComponent<RectTransform>();
+        titleRect.anchorMin = new Vector2(0.05f, 0.62f);
+        titleRect.anchorMax = new Vector2(0.95f, 0.92f);
+        titleRect.offsetMin = Vector2.zero;
+        titleRect.offsetMax = Vector2.zero;
+
+        Text titleTxt = titleGO.AddComponent<Text>();
+        titleTxt.text = "GAME OVER";
+        titleTxt.alignment = TextAnchor.MiddleCenter;
+        titleTxt.color = new Color(0.98f, 0.25f, 0.32f, 1f);
+        titleTxt.fontSize = 36;
+        titleTxt.fontStyle = FontStyle.Bold;
+        titleTxt.font = font;
+
+        GameObject reasonGO = new GameObject("GameOverReason");
+        reasonGO.transform.SetParent(gameOverCardObj.transform, false);
+        RectTransform reasonRect = reasonGO.AddComponent<RectTransform>();
+        reasonRect.anchorMin = new Vector2(0.05f, 0.36f);
+        reasonRect.anchorMax = new Vector2(0.95f, 0.62f);
+        reasonRect.offsetMin = Vector2.zero;
+        reasonRect.offsetMax = Vector2.zero;
+
+        gameOverReasonText = reasonGO.AddComponent<Text>();
+        gameOverReasonText.text = "All 3 hearts lost!";
+        gameOverReasonText.alignment = TextAnchor.MiddleCenter;
+        gameOverReasonText.color = Color.white;
+        gameOverReasonText.fontSize = 20;
+        gameOverReasonText.font = font;
+
+        GameObject retryBtnGO = new GameObject("RetryButton");
+        retryBtnGO.transform.SetParent(gameOverCardObj.transform, false);
+        RectTransform retryRect = retryBtnGO.AddComponent<RectTransform>();
+        retryRect.anchorMin = new Vector2(0.5f, 0.18f);
+        retryRect.anchorMax = new Vector2(0.5f, 0.18f);
+        retryRect.pivot = new Vector2(0.5f, 0.5f);
+        retryRect.sizeDelta = new Vector2(220f, 54f);
+        retryRect.anchoredPosition = Vector2.zero;
+
+        Image retryImg = retryBtnGO.AddComponent<Image>();
+        retryImg.color = new Color(0.11f, 0.68f, 0.38f, 1f);
+
+        retryGameButton = retryBtnGO.AddComponent<Button>();
+        retryGameButton.targetGraphic = retryImg;
+        retryGameButton.onClick.AddListener(RestartCurrentLevel);
+
+        GameObject retryTxtGO = new GameObject("Label");
+        retryTxtGO.transform.SetParent(retryBtnGO.transform, false);
+        RectTransform rTxtRect = retryTxtGO.AddComponent<RectTransform>();
+        rTxtRect.anchorMin = Vector2.zero;
+        rTxtRect.anchorMax = Vector2.one;
+        rTxtRect.offsetMin = Vector2.zero;
+        rTxtRect.offsetMax = Vector2.zero;
+
+        Text retryTxt = retryTxtGO.AddComponent<Text>();
+        retryTxt.text = "Retry";
+        retryTxt.alignment = TextAnchor.MiddleCenter;
+        retryTxt.color = Color.white;
+        retryTxt.fontSize = 22;
+        retryTxt.fontStyle = FontStyle.Bold;
+        retryTxt.font = font;
+
+        gameOverCardObj.SetActive(false);
+    }
+
+    public void RestartCurrentLevel()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    private void SetupDropAudio()
+    {
+        sfxAudioSource = GetComponent<AudioSource>();
+        if (sfxAudioSource == null)
+        {
+            sfxAudioSource = gameObject.AddComponent<AudioSource>();
+        }
+        sfxAudioSource.playOnAwake = false;
+        sfxAudioSource.spatialBlend = 0f;
+
+        if (fallbackDropClip == null)
+        {
+            int sampleRate = 44100;
+            float duration = 0.14f;
+            int sampleCount = Mathf.CeilToInt(sampleRate * duration);
+            fallbackDropClip = AudioClip.Create("SortingDropPop", sampleCount, 1, sampleRate, false);
+
+            float[] samples = new float[sampleCount];
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = (float)i / sampleCount;
+                float freq = Mathf.Lerp(260f, 640f, t);
+                float env = Mathf.Sin(t * Mathf.PI) * (1f - t * 0.5f);
+                samples[i] = Mathf.Sin(2f * Mathf.PI * freq * ((float)i / sampleRate)) * env * 0.55f;
+            }
+            fallbackDropClip.SetData(samples, 0);
+        }
+    }
+
+    private void PlaySortDropSound()
+    {
+        if (sfxAudioSource == null)
+        {
+            SetupDropAudio();
+        }
+        AudioClip clipToPlay = sortDropSound != null ? sortDropSound : fallbackDropClip;
+        if (clipToPlay != null && sfxAudioSource != null)
+        {
+            sfxAudioSource.PlayOneShot(clipToPlay, sortDropSoundVolume);
         }
     }
 
@@ -466,7 +874,7 @@ public class Level2ObstaclePenalty : MonoBehaviour
                 float t = Mathf.Clamp01(elapsed / handOverDuration);
                 float smooth = t * t * (3f - 2f * t);
 
-                Vector3 handWorldGoal = targetHand.position + Vector3.up * handOverHeightOffset;
+                Vector3 handWorldGoal = targetHand.position + handOverPositionOffset;
                 boatRubbishBag.position = Vector3.Lerp(startWorldPos, handWorldGoal, smooth);
                 boatRubbishBag.rotation = Quaternion.Slerp(startWorldRot, targetHand.rotation, smooth * 0.6f);
 
@@ -475,7 +883,7 @@ public class Level2ObstaclePenalty : MonoBehaviour
 
             if (targetHand != null)
             {
-                boatRubbishBag.position = targetHand.position + Vector3.up * handOverHeightOffset;
+                boatRubbishBag.position = targetHand.position + handOverPositionOffset;
                 boatRubbishBag.localScale = startWorldScale;
             }
 
@@ -501,23 +909,36 @@ public class Level2ObstaclePenalty : MonoBehaviour
     private void EnsureProceduralSpritesReady()
     {
         if (!generatedSprites.ContainsKey("PlasticBin"))
-            generatedSprites["PlasticBin"] = BuildBinSprite(new Color(0.16f, 0.62f, 0.98f, 1f), new Color(0.08f, 0.35f, 0.65f, 1f));
+            generatedSprites["PlasticBin"] = BuildDetailedBinSprite(
+                new Color(0.14f, 0.58f, 0.96f, 1f),
+                new Color(0.06f, 0.30f, 0.58f, 1f),
+                new Color(0.78f, 0.94f, 1.00f, 1f));
+
         if (!generatedSprites.ContainsKey("MetalBin"))
-            generatedSprites["MetalBin"] = BuildBinSprite(new Color(0.95f, 0.62f, 0.16f, 1f), new Color(0.58f, 0.32f, 0.05f, 1f));
+            generatedSprites["MetalBin"] = BuildDetailedBinSprite(
+                new Color(0.95f, 0.62f, 0.14f, 1f),
+                new Color(0.56f, 0.30f, 0.04f, 1f),
+                new Color(1.00f, 0.92f, 0.68f, 1f));
+
         if (!generatedSprites.ContainsKey("GeneralBin"))
-            generatedSprites["GeneralBin"] = BuildBinSprite(new Color(0.26f, 0.78f, 0.40f, 1f), new Color(0.10f, 0.45f, 0.20f, 1f));
+            generatedSprites["GeneralBin"] = BuildDetailedBinSprite(
+                new Color(0.24f, 0.76f, 0.38f, 1f),
+                new Color(0.08f, 0.42f, 0.18f, 1f),
+                new Color(0.80f, 0.98f, 0.85f, 1f));
 
         if (!generatedSprites.ContainsKey("PlasticItem"))
-            generatedSprites["PlasticItem"] = BuildBottleOrCanSprite(new Color(0.22f, 0.72f, 1f, 1f), new Color(0.85f, 0.96f, 1f, 1f), true);
+            generatedSprites["PlasticItem"] = BuildDetailedPlasticBottleSprite();
+
         if (!generatedSprites.ContainsKey("MetalItem"))
-            generatedSprites["MetalItem"] = BuildBottleOrCanSprite(new Color(0.96f, 0.66f, 0.20f, 1f), new Color(1f, 0.92f, 0.72f, 1f), false);
+            generatedSprites["MetalItem"] = BuildDetailedMetalCanSprite();
+
         if (!generatedSprites.ContainsKey("GeneralItem"))
-            generatedSprites["GeneralItem"] = BuildBagSprite(new Color(0.32f, 0.84f, 0.46f, 1f), new Color(0.82f, 0.98f, 0.86f, 1f));
+            generatedSprites["GeneralItem"] = BuildDetailedGeneralBagSprite();
     }
 
-    private Sprite BuildBinSprite(Color primary, Color rim)
+    private Sprite BuildDetailedBinSprite(Color bodyColor, Color darkTrim, Color accentLight)
     {
-        int w = 128, h = 128;
+        int w = 160, h = 160;
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         Color clear = new Color(0, 0, 0, 0);
 
@@ -525,16 +946,24 @@ public class Level2ObstaclePenalty : MonoBehaviour
         {
             for (int x = 0; x < w; x++)
             {
-                float t = Mathf.Clamp01((y - 14f) / 78f);
-                float halfWidth = Mathf.Lerp(28f, 38f, t);
-                bool inBody = (y >= 14 && y <= 92) && Mathf.Abs(x - 64f) <= halfWidth;
-                bool inLid = (y >= 93 && y <= 108) && Mathf.Abs(x - 64f) <= 42f;
-                bool inRib = inBody && (y >= 26 && y <= 80) &&
-                    (Mathf.Abs(x - 48f) < 3f || Mathf.Abs(x - 64f) < 3f || Mathf.Abs(x - 80f) < 3f);
+                float t = Mathf.Clamp01((y - 18f) / 96f);
+                float halfWidth = Mathf.Lerp(34f, 48f, t);
+                bool inBody = (y >= 18 && y <= 114) && Mathf.Abs(x - 80f) <= halfWidth;
+                bool inLid = (y >= 115 && y <= 132) && Mathf.Abs(x - 80f) <= 52f;
+                bool inTopHandle = (y >= 133 && y <= 141) && Mathf.Abs(x - 80f) <= 22f;
+                bool inSideHandle = (y >= 98 && y <= 108) && Mathf.Abs(Mathf.Abs(x - 80f) - (halfWidth + 4f)) <= 4f;
+                bool inWheel = (y >= 10 && y <= 20) && Mathf.Abs(Mathf.Abs(x - 80f) - 30f) <= 7f;
 
-                if (inLid) tex.SetPixel(x, y, rim);
-                else if (inRib) tex.SetPixel(x, y, rim);
-                else if (inBody) tex.SetPixel(x, y, primary);
+                bool inVerticalRib = inBody && (y >= 30 && y <= 100) &&
+                    (Mathf.Abs(x - 62f) <= 2.5f || Mathf.Abs(x - 80f) <= 2.5f || Mathf.Abs(x - 98f) <= 2.5f);
+
+                bool inHighlight = inBody && (y >= 26 && y <= 106) && (x >= 44 && x <= 52);
+
+                if (inWheel) tex.SetPixel(x, y, darkTrim);
+                else if (inTopHandle || inSideHandle || inLid) tex.SetPixel(x, y, darkTrim);
+                else if (inVerticalRib) tex.SetPixel(x, y, darkTrim);
+                else if (inHighlight) tex.SetPixel(x, y, accentLight);
+                else if (inBody) tex.SetPixel(x, y, bodyColor);
                 else tex.SetPixel(x, y, clear);
             }
         }
@@ -544,43 +973,31 @@ public class Level2ObstaclePenalty : MonoBehaviour
         return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
     }
 
-    private Sprite BuildBottleOrCanSprite(Color bodyColor, Color highlightColor, bool hasNeck)
+    private Sprite BuildDetailedPlasticBottleSprite()
     {
-        int w = 128, h = 128;
+        int w = 160, h = 160;
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         Color clear = new Color(0, 0, 0, 0);
+        Color capColor = new Color(0.08f, 0.36f, 0.72f, 1f);
+        Color bottleBlue = new Color(0.24f, 0.76f, 0.98f, 1f);
+        Color labelWhite = new Color(0.92f, 0.98f, 1.00f, 1f);
+        Color shineWhite = new Color(1.00f, 1.00f, 1.00f, 1f);
 
         for (int y = 0; y < h; y++)
         {
             for (int x = 0; x < w; x++)
             {
-                bool drawn = false;
-                bool isHighlight = false;
+                bool cap = (y >= 124 && y <= 140) && Mathf.Abs(x - 80f) <= 15f;
+                bool neck = (y >= 102 && y <= 123) && Mathf.Abs(x - 80f) <= 21f;
+                bool body = (y >= 20 && y <= 101) && Mathf.Abs(x - 80f) <= 36f;
+                bool labelBand = body && (y >= 46 && y <= 74) && Mathf.Abs(x - 80f) <= 35f;
+                bool shine = (body || neck) && (x >= 52 && x <= 59) && (y >= 26 && y <= 116);
 
-                if (hasNeck)
-                {
-                    if (y >= 96 && y <= 110 && Mathf.Abs(x - 64f) <= 13f) drawn = true;
-                    else if (y >= 78 && y <= 95 && Mathf.Abs(x - 64f) <= 18f) drawn = true;
-                    else if (y >= 16 && y <= 77 && Mathf.Abs(x - 64f) <= 30f)
-                    {
-                        drawn = true;
-                        if (x >= 44 && x <= 51 && y >= 24 && y <= 70) isHighlight = true;
-                    }
-                }
-                else
-                {
-                    bool rim = (y >= 18 && y <= 24) || (y >= 100 && y <= 106);
-                    if (y >= 18 && y <= 106 && Mathf.Abs(x - 64f) <= 32f)
-                    {
-                        drawn = true;
-                        if (rim) isHighlight = true;
-                        else if (x >= 45 && x <= 52 && y >= 30 && y <= 94) isHighlight = true;
-                    }
-                }
-
-                if (!drawn) tex.SetPixel(x, y, clear);
-                else if (isHighlight) tex.SetPixel(x, y, highlightColor);
-                else tex.SetPixel(x, y, bodyColor);
+                if (cap) tex.SetPixel(x, y, capColor);
+                else if (shine) tex.SetPixel(x, y, shineWhite);
+                else if (labelBand) tex.SetPixel(x, y, labelWhite);
+                else if (neck || body) tex.SetPixel(x, y, bottleBlue);
+                else tex.SetPixel(x, y, clear);
             }
         }
 
@@ -589,24 +1006,63 @@ public class Level2ObstaclePenalty : MonoBehaviour
         return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
     }
 
-    private Sprite BuildBagSprite(Color bagColor, Color tieColor)
+    private Sprite BuildDetailedMetalCanSprite()
     {
-        int w = 128, h = 128;
+        int w = 160, h = 160;
         Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         Color clear = new Color(0, 0, 0, 0);
+        Color silverRim = new Color(0.86f, 0.88f, 0.92f, 1f);
+        Color canAmber = new Color(0.95f, 0.58f, 0.14f, 1f);
+        Color stripeDark = new Color(0.58f, 0.28f, 0.04f, 1f);
+        Color shineLight = new Color(1.00f, 0.94f, 0.76f, 1f);
 
         for (int y = 0; y < h; y++)
         {
             for (int x = 0; x < w; x++)
             {
-                float dx = (x - 64f) / 36f;
-                float dy = (y - 52f) / 36f;
-                bool inBag = (dx * dx + dy * dy) <= 1f;
-                bool inTie = (y >= 86 && y <= 106) && Mathf.Abs(x - 64f) <= 16f;
-                bool isTieBand = (y >= 86 && y <= 93) && Mathf.Abs(x - 64f) <= 18f;
+                bool canBody = (y >= 24 && y <= 134) && Mathf.Abs(x - 80f) <= 38f;
+                bool rim = canBody && ((y >= 24 && y <= 31) || (y >= 127 && y <= 134));
+                bool band = canBody && (y >= 64 && y <= 94);
+                bool shine = canBody && !rim && (x >= 51 && x <= 59);
 
-                if (isTieBand) tex.SetPixel(x, y, tieColor);
-                else if (inTie || inBag) tex.SetPixel(x, y, bagColor);
+                if (rim) tex.SetPixel(x, y, silverRim);
+                else if (shine) tex.SetPixel(x, y, shineLight);
+                else if (band) tex.SetPixel(x, y, stripeDark);
+                else if (canBody) tex.SetPixel(x, y, canAmber);
+                else tex.SetPixel(x, y, clear);
+            }
+        }
+
+        tex.Apply();
+        tex.filterMode = FilterMode.Bilinear;
+        return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    private Sprite BuildDetailedGeneralBagSprite()
+    {
+        int w = 160, h = 160;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        Color clear = new Color(0, 0, 0, 0);
+        Color greenBag = new Color(0.25f, 0.78f, 0.40f, 1f);
+        Color knotDark = new Color(0.09f, 0.44f, 0.20f, 1f);
+        Color highlightGreen = new Color(0.76f, 0.98f, 0.82f, 1f);
+
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                float dx = (x - 80f) / 44f;
+                float dy = (y - 64f) / 42f;
+                bool sack = (dx * dx + dy * dy) <= 1f;
+                bool neck = (y >= 102 && y <= 122) && Mathf.Abs(x - 80f) <= 18f;
+                bool tie = (y >= 104 && y <= 113) && Mathf.Abs(x - 80f) <= 22f;
+                bool crease = sack && (y >= 34 && y <= 92) && (Mathf.Abs(x - 66f) <= 2f || Mathf.Abs(x - 94f) <= 2f);
+                bool shine = sack && (x >= 49 && x <= 56) && (y >= 42 && y <= 88);
+
+                if (tie) tex.SetPixel(x, y, knotDark);
+                else if (crease) tex.SetPixel(x, y, knotDark);
+                else if (shine) tex.SetPixel(x, y, highlightGreen);
+                else if (neck || sack) tex.SetPixel(x, y, greenBag);
                 else tex.SetPixel(x, y, clear);
             }
         }
@@ -672,6 +1128,14 @@ public class Level2ObstaclePenalty : MonoBehaviour
     {
         if (goToLevel3ButtonObj != null) return;
 
+        GameObject existing = GameObject.Find("GoToLevel3Button");
+        if (existing != null)
+        {
+            goToLevel3ButtonObj = existing;
+            goToLevel3Button = existing.GetComponent<Button>();
+            return;
+        }
+
         Canvas targetCanvas = GetOrCreateCanvas();
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -716,6 +1180,12 @@ public class Level2ObstaclePenalty : MonoBehaviour
     private void CreateSortingUIAtRuntime()
     {
         if (sortingPanelObj != null) return;
+
+        GameObject existingPanel = GameObject.Find("WasteDragDropSortingPanel");
+        if (existingPanel != null)
+        {
+            Destroy(existingPanel);
+        }
 
         Canvas targetCanvas = GetOrCreateCanvas();
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -790,14 +1260,14 @@ public class Level2ObstaclePenalty : MonoBehaviour
         areaBg.color = new Color(1f, 1f, 1f, 0.05f);
 
         binRects.Clear();
-        CreateBinZone(sortingPanelObj.transform, "Plastic Bin", WasteCategory.Plastic,
-            new Vector2(0.69f, 0.54f), new Vector2(0.96f, 0.72f), new Color(0.09f, 0.16f, 0.27f, 0.95f), font);
+        CreateBinZone(sortingPanelObj.transform, WasteCategory.Plastic,
+            new Vector2(0.69f, 0.54f), new Vector2(0.96f, 0.72f), new Color(0.09f, 0.16f, 0.27f, 0.95f));
 
-        CreateBinZone(sortingPanelObj.transform, "Metal Bin", WasteCategory.Metal,
-            new Vector2(0.69f, 0.35f), new Vector2(0.96f, 0.52f), new Color(0.24f, 0.16f, 0.07f, 0.95f), font);
+        CreateBinZone(sortingPanelObj.transform, WasteCategory.Metal,
+            new Vector2(0.69f, 0.35f), new Vector2(0.96f, 0.52f), new Color(0.24f, 0.16f, 0.07f, 0.95f));
 
-        CreateBinZone(sortingPanelObj.transform, "General Bin", WasteCategory.General,
-            new Vector2(0.69f, 0.16f), new Vector2(0.96f, 0.33f), new Color(0.09f, 0.22f, 0.14f, 0.95f), font);
+        CreateBinZone(sortingPanelObj.transform, WasteCategory.General,
+            new Vector2(0.69f, 0.16f), new Vector2(0.96f, 0.33f), new Color(0.09f, 0.22f, 0.14f, 0.95f));
 
         GameObject finishBtnGO = new GameObject("FinishSortingButton");
         finishBtnGO.transform.SetParent(sortingPanelObj.transform, false);
@@ -836,6 +1306,12 @@ public class Level2ObstaclePenalty : MonoBehaviour
     private void CreateSummaryCardAtRuntime()
     {
         if (summaryCardObj != null) return;
+
+        GameObject existingSummary = GameObject.Find("SortingSummaryCard");
+        if (existingSummary != null)
+        {
+            Destroy(existingSummary);
+        }
 
         Canvas targetCanvas = GetOrCreateCanvas();
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -949,8 +1425,8 @@ public class Level2ObstaclePenalty : MonoBehaviour
         summaryCardObj.SetActive(false);
     }
 
-    private void CreateBinZone(Transform parent, string label, WasteCategory category,
-        Vector2 anchorMin, Vector2 anchorMax, Color color, Font font)
+    private void CreateBinZone(Transform parent, WasteCategory category,
+        Vector2 anchorMin, Vector2 anchorMax, Color color)
     {
         GameObject binGO = new GameObject($"Bin_{category}");
         binGO.transform.SetParent(parent, false);
@@ -967,8 +1443,8 @@ public class Level2ObstaclePenalty : MonoBehaviour
         GameObject artGO = new GameObject("BinArt");
         artGO.transform.SetParent(binGO.transform, false);
         RectTransform artRect = artGO.AddComponent<RectTransform>();
-        artRect.anchorMin = new Vector2(0.05f, 0.10f);
-        artRect.anchorMax = new Vector2(0.45f, 0.90f);
+        artRect.anchorMin = new Vector2(0.12f, 0.10f);
+        artRect.anchorMax = new Vector2(0.88f, 0.90f);
         artRect.offsetMin = Vector2.zero;
         artRect.offsetMax = Vector2.zero;
 
@@ -977,31 +1453,13 @@ public class Level2ObstaclePenalty : MonoBehaviour
         artImg.preserveAspect = true;
         artImg.color = Color.white;
 
-        GameObject txtGO = new GameObject("BinLabel");
-        txtGO.transform.SetParent(binGO.transform, false);
-        RectTransform txtRect = txtGO.AddComponent<RectTransform>();
-        txtRect.anchorMin = new Vector2(0.48f, 0.68f);
-        txtRect.anchorMax = new Vector2(0.97f, 0.96f);
-        txtRect.offsetMin = Vector2.zero;
-        txtRect.offsetMax = Vector2.zero;
-
-        Text txt = txtGO.AddComponent<Text>();
-        txt.text = label;
-        txt.alignment = TextAnchor.MiddleCenter;
-        txt.color = Color.white;
-        txt.fontSize = 17;
-        txt.fontStyle = FontStyle.Bold;
-        txt.font = font;
-
         binRects[category] = rect;
     }
 
-    private WasteCategory? GetBinUnderScreenPosition(Vector2 screenPos, DraggableRubbishCard movingCard, out Vector2 binSlotInPanel)
+    private WasteCategory? GetBinUnderScreenPosition(Vector2 screenPos)
     {
-        binSlotInPanel = Vector2.zero;
         if (sortingPanelObj == null) return null;
 
-        RectTransform panelRect = sortingPanelObj.GetComponent<RectTransform>();
         Canvas canvas = GetOrCreateCanvas();
         Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
 
@@ -1009,37 +1467,11 @@ public class Level2ObstaclePenalty : MonoBehaviour
         {
             if (RectTransformUtility.RectangleContainsScreenPoint(pair.Value, screenPos, cam))
             {
-                int slotIndex = 0;
-                foreach (var c in spawnedCards)
-                {
-                    if (c != null && c != movingCard && c.placedCategory == pair.Key)
-                    {
-                        slotIndex++;
-                    }
-                }
-
-                float h = pair.Value.rect.height;
-                float yOffset = -h * 0.16f + (slotIndex % 2 == 0 ? 10f : -14f);
-                float xOffset = 25f + ((slotIndex % 3) - 1) * 42f;
-
-                Vector3 worldSlot = pair.Value.TransformPoint(new Vector3(xOffset, yOffset, 0f));
-                Vector2 screenSlot = RectTransformUtility.WorldToScreenPoint(cam, worldSlot);
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(panelRect, screenSlot, cam, out binSlotInPanel);
                 return pair.Key;
             }
         }
 
         return null;
-    }
-
-    private string FormatDisplayName(string rawName)
-    {
-        string clean = rawName.Replace("(Clone)", "").Replace("Waste", "").Replace("_", " ").Trim();
-        if (clean.Length > 15)
-        {
-            clean = clean.Substring(0, 13) + "..";
-        }
-        return clean;
     }
 
     private void PopulateDraggableRubbishCards()
@@ -1056,7 +1488,6 @@ public class Level2ObstaclePenalty : MonoBehaviour
         if (itemsAreaRect == null || sortingPanelObj == null) return;
 
         Canvas canvas = GetOrCreateCanvas();
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         RectTransform panelRect = sortingPanelObj.GetComponent<RectTransform>();
         Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
 
@@ -1077,9 +1508,8 @@ public class Level2ObstaclePenalty : MonoBehaviour
             cardGO.transform.SetParent(sortingPanelObj.transform, false);
 
             RectTransform cardRect = cardGO.AddComponent<RectTransform>();
-            float cardW = Mathf.Clamp(cellW * 0.82f, 150f, 200f);
-            float cardH = Mathf.Clamp(cellH * 0.72f, 50f, 64f);
-            cardRect.sizeDelta = new Vector2(cardW, cardH);
+            float cardSize = Mathf.Clamp(Mathf.Min(cellW, cellH) * 0.78f, 76f, 118f);
+            cardRect.sizeDelta = new Vector2(cardSize, cardSize);
 
             int row = i / cols;
             int col = i % cols;
@@ -1093,13 +1523,13 @@ public class Level2ObstaclePenalty : MonoBehaviour
             cardRect.anchoredPosition = anchoredPosInPanel;
 
             Image img = cardGO.AddComponent<Image>();
-            img.color = new Color(0.14f, 0.20f, 0.30f, 0.97f);
+            img.color = new Color(0.14f, 0.21f, 0.32f, 0.96f);
 
             GameObject thumbGO = new GameObject("ItemImage");
             thumbGO.transform.SetParent(cardGO.transform, false);
             RectTransform thumbRect = thumbGO.AddComponent<RectTransform>();
-            thumbRect.anchorMin = new Vector2(0.04f, 0.10f);
-            thumbRect.anchorMax = new Vector2(0.32f, 0.90f);
+            thumbRect.anchorMin = new Vector2(0.10f, 0.10f);
+            thumbRect.anchorMax = new Vector2(0.90f, 0.90f);
             thumbRect.offsetMin = Vector2.zero;
             thumbRect.offsetMax = Vector2.zero;
 
@@ -1107,25 +1537,6 @@ public class Level2ObstaclePenalty : MonoBehaviour
             thumbImg.sprite = GetEffectiveItemSprite(item.category);
             thumbImg.preserveAspect = true;
             thumbImg.color = Color.white;
-
-            GameObject lblGO = new GameObject("CardLabel");
-            lblGO.transform.SetParent(cardGO.transform, false);
-            RectTransform lblRect = lblGO.AddComponent<RectTransform>();
-            lblRect.anchorMin = new Vector2(0.35f, 0.10f);
-            lblRect.anchorMax = new Vector2(0.97f, 0.90f);
-            lblRect.offsetMin = Vector2.zero;
-            lblRect.offsetMax = Vector2.zero;
-
-            Text lbl = lblGO.AddComponent<Text>();
-            lbl.text = FormatDisplayName(item.itemName);
-            lbl.alignment = TextAnchor.MiddleLeft;
-            lbl.color = Color.white;
-            lbl.fontSize = 13;
-            lbl.fontStyle = FontStyle.Bold;
-            lbl.resizeTextForBestFit = true;
-            lbl.resizeTextMinSize = 10;
-            lbl.resizeTextMaxSize = 13;
-            lbl.font = font;
 
             DraggableRubbishCard dragScript = cardGO.AddComponent<DraggableRubbishCard>();
             dragScript.Initialize(this, i, item.category, canvas);
@@ -1321,7 +1732,7 @@ public class Level2ObstaclePenalty : MonoBehaviour
         {
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                RestartCurrentLevel();
             }
             return;
         }
@@ -1332,7 +1743,7 @@ public class Level2ObstaclePenalty : MonoBehaviour
             if (remainingTime <= 0f)
             {
                 remainingTime = 0f;
-                EndGame("TIME'S UP! GAME OVER! Press 'R' to Restart.");
+                EndGame("Time is up!");
                 return;
             }
         }
@@ -1370,13 +1781,20 @@ public class Level2ObstaclePenalty : MonoBehaviour
 
     private void ApplyPenalty()
     {
-        marks -= obstaclePenalty;
-        if (marks <= 0)
+        if (Time.time < nextAllowedObstacleHitTime) return;
+        nextAllowedObstacleHitTime = Time.time + obstacleHitCooldown;
+
+        currentLives = Mathf.Max(0, currentLives - 1);
+        marks = Mathf.Max(0, marks - obstaclePenalty);
+        RefreshHeartsVisuals();
+
+        if (currentLives <= 0)
         {
-            marks = 0;
-            EndGame("OUT OF MARKS! GAME OVER! Press 'R' to Restart.");
+            UpdateStatusUI();
+            EndGame("All 3 hearts lost!");
             return;
         }
+
         UpdateStatusUI();
     }
 
@@ -1409,11 +1827,18 @@ public class Level2ObstaclePenalty : MonoBehaviour
         {
             StartCoroutine(HandOverBagToWorkerAndStartSorting());
         }
-        else if (statusText != null)
+        else
         {
             int left = targetRubbishCount - collectedRubbish;
-            statusText.text = $"Collect {left} more rubbish before returning! (Marks: {marks})";
+            SetBannerMessage($"Collect {left} more rubbish before returning!");
         }
+    }
+
+    private void SetBannerMessage(string msg)
+    {
+        if (hudBannerText == null) return;
+        hudBannerText.text = msg;
+        hudBannerText.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(msg));
     }
 
     private void StartWasteSorting()
@@ -1459,10 +1884,7 @@ public class Level2ObstaclePenalty : MonoBehaviour
             goToLevel3ButtonObj.SetActive(false);
         }
 
-        if (statusText != null)
-        {
-            statusText.text = $"Recycling rubbish... Final Marks: {marks}";
-        }
+        SetBannerMessage($"Recycling rubbish... Final Marks: {marks}");
 
         bool hasVideoClip = recycleVideoPlayer != null &&
                             (recycleVideoPlayer.clip != null || !string.IsNullOrEmpty(recycleVideoPlayer.url));
@@ -1516,30 +1938,45 @@ public class Level2ObstaclePenalty : MonoBehaviour
     private void EndGame(string message)
     {
         isGameEnded = true;
-        if (statusText != null)
-        {
-            statusText.text = message;
-        }
+        SetBannerMessage(message);
 
         var controller = GetComponent<Level2BoatController>();
         if (controller != null)
         {
             controller.enabled = false;
         }
+
+        SetSortingCursorState(true);
+
+        if (gameOverCardObj != null)
+        {
+            if (gameOverReasonText != null)
+            {
+                gameOverReasonText.text = message;
+            }
+            gameOverCardObj.transform.SetAsLastSibling();
+            gameOverCardObj.SetActive(true);
+        }
     }
 
     private void UpdateStatusUI()
     {
-        if (isGameEnded || isTransitioningToNextLevel || statusText == null) return;
+        if (isGameEnded || isTransitioningToNextLevel) return;
 
         int secondsLeft = Mathf.CeilToInt(remainingTime);
+
+        if (hudMarksText != null)
+            hudMarksText.text = $"MARKS: {marks}";
+
+        if (hudRubbishText != null)
+            hudRubbishText.text = $"RUBBISH: {collectedRubbish}/{targetRubbishCount}";
+
+        if (hudTimeText != null)
+            hudTimeText.text = $"TIME: {secondsLeft}s";
+
         if (collectedRubbish >= targetRubbishCount)
-        {
-            statusText.text = $"ALL RUBBISH COLLECTED! Go to Recycling Station! | Marks: {marks} | Time: {secondsLeft}s";
-        }
+            SetBannerMessage("ALL RUBBISH COLLECTED! Head to the Recycling Station!");
         else
-        {
-            statusText.text = $"Marks: {marks} | Rubbish: {collectedRubbish}/{targetRubbishCount} | Time: {secondsLeft}s";
-        }
+            SetBannerMessage(string.Empty);
     }
 }
