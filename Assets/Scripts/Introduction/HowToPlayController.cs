@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Video;
 using TMPro;
 
 public class HowToPlayController : MonoBehaviour
@@ -12,6 +14,15 @@ public class HowToPlayController : MonoBehaviour
         [TextArea(5, 12)]
         public string instructions;
     }
+
+    [Header("Video Scene Settings")]
+    public string videoSceneName = "Level1Introduction";
+    public GameObject instructionVideoObject; // Optional: RawImage if using RenderTexture
+    public GameObject missionPanelObject;     // Drag MissionPanel here in Inspector
+    public GameObject guardianAngelObject;    // Drag GuardianAngel here in Inspector
+
+    [Header("Hide EVERYTHING Else During Video")]
+    public GameObject[] objectsToHideDuringVideo; // Drag LagoonBackground, UI, decorations, etc. here!
 
     [Header("Level Instructions (Add Level 2, 3, etc. in Inspector later!)")]
     public LevelInstruction[] levels = new LevelInstruction[]
@@ -62,6 +73,58 @@ public class HowToPlayController : MonoBehaviour
     {
         if (panel != null)
             panel.SetActive(false);
+    }
+
+    public void WatchVideo()
+    {
+        // 1. Always close the How to Play panel first
+        CloseHowToPlay();
+
+        // 2. Check if we are already in the video scene
+        VideoPlayer vp = FindFirstObjectByType<VideoPlayer>();
+        if (vp != null)
+        {
+            // Hide MissionPanel
+            if (missionPanelObject != null)
+                missionPanelObject.SetActive(false);
+
+            // Hide GuardianAngel
+            if (guardianAngelObject != null)
+                guardianAngelObject.SetActive(false);
+
+            // Hide ALL other extra objects you added to the list
+            if (objectsToHideDuringVideo != null)
+            {
+                foreach (GameObject obj in objectsToHideDuringVideo)
+                {
+                    if (obj != null)
+                        obj.SetActive(false);
+                }
+            }
+
+            // Force InstructionVideo ON if assigned
+            if (instructionVideoObject != null)
+            {
+                instructionVideoObject.SetActive(true);
+                RawImage raw = instructionVideoObject.GetComponent<RawImage>();
+                if (raw != null)
+                {
+                    raw.enabled = true;
+                    raw.color = Color.white;
+                }
+            }
+
+            // Force video to play
+            vp.gameObject.SetActive(true);
+            vp.enabled = true;
+            vp.Stop();
+            vp.Play();
+        }
+        else if (!string.IsNullOrEmpty(videoSceneName))
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(videoSceneName);
+        }
     }
 
     public void ShowLevel(int index)
@@ -192,11 +255,23 @@ public class HowToPlayController : MonoBehaviour
         SetAnchors(fLabel.rectTransform, new Vector2(0.36f, 0.03f), new Vector2(0.94f, 0.17f));
         fLabel.alignment = TextAlignmentOptions.Left;
 
+        // BOTTOM BUTTON 1: WATCH VIDEO (Left)
+        GameObject videoBtnObj = CreateUI("WatchVideoButton", card.transform);
+        videoBtnObj.AddComponent<Image>().color = new Color(0.10f, 0.46f, 0.62f, 1f);
+        Button videoBtn = videoBtnObj.AddComponent<Button>();
+        videoBtn.onClick.AddListener(WatchVideo);
+        SetAnchors(videoBtnObj.GetComponent<RectTransform>(), new Vector2(0.18f, 0.05f), new Vector2(0.47f, 0.14f));
+
+        TMP_Text videoLabel = CreateTMP("Label", videoBtnObj.transform, "▶  WATCH VIDEO", 22, FontStyles.Bold, Color.white, true, 12, 24);
+        SetAnchors(videoLabel.rectTransform, new Vector2(0.05f, 0.05f), new Vector2(0.95f, 0.95f));
+        videoLabel.alignment = TextAlignmentOptions.Center;
+
+        // BOTTOM BUTTON 2: CLOSE (Right)
         GameObject closeBtnObj = CreateUI("CloseButton", card.transform);
         closeBtnObj.AddComponent<Image>().color = new Color(0.18f, 0.65f, 0.34f, 1f);
         Button closeBtn = closeBtnObj.AddComponent<Button>();
         closeBtn.onClick.AddListener(CloseHowToPlay);
-        SetAnchors(closeBtnObj.GetComponent<RectTransform>(), new Vector2(0.34f, 0.05f), new Vector2(0.66f, 0.14f));
+        SetAnchors(closeBtnObj.GetComponent<RectTransform>(), new Vector2(0.53f, 0.05f), new Vector2(0.82f, 0.14f));
 
         TMP_Text closeLabel = CreateTMP("Label", closeBtnObj.transform, "CLOSE", 22, FontStyles.Bold, Color.white, true, 12, 24);
         SetAnchors(closeLabel.rectTransform, new Vector2(0.05f, 0.05f), new Vector2(0.95f, 0.95f));
