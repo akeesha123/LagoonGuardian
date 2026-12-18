@@ -46,7 +46,8 @@ public class SortingManager : MonoBehaviour
     public Sprite coinSprite;
 
     [Header("Level 2 Transition")]
-    public string nextLevelSceneName = "Level2Introduction";
+    [Tooltip("Build Profiles / Settings Scene List wala thiyena Level 2 Intro scene nama (e.g. Level2Intro)")]
+    public string nextLevelSceneName = "Level2Intro";
 
     [Header("Optional: Old UI Panel to Keep Disabled")]
     public GameObject oldSortingPanel;
@@ -491,15 +492,29 @@ public class SortingManager : MonoBehaviour
             $"<color=#FFD54F>TOTAL SCORE: {totalMarks}</color>\n\n" +
             "<size=22>Great job! Ready for Level 2?</size>";
 
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         finalPanel.SetActive(true);
     }
 
     public void LoadNextLevel()
     {
-        if (!string.IsNullOrEmpty(nextLevelSceneName))
+        if (string.IsNullOrWhiteSpace(nextLevelSceneName))
         {
-            SceneManager.LoadScene(nextLevelSceneName);
+            Debug.LogWarning("SortingManager: nextLevelSceneName is empty.");
+            return;
         }
+
+        if (!Application.CanStreamedLevelBeLoaded(nextLevelSceneName))
+        {
+            Debug.LogError($"SortingManager: Scene '{nextLevelSceneName}' is not in Build Profiles / Build Settings Scene List.");
+            return;
+        }
+
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SceneManager.LoadScene(nextLevelSceneName);
     }
 
     void PlaySound(AudioClip clip)

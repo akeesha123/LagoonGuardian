@@ -8397,7 +8397,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85fec929f6cca1f4cb7c2670e1583dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelTimer
-  totalTimeSeconds: 180
+  totalTimeSeconds: 540
   startOnAwake: 1
   warningSeconds: 15
   audioSource: {fileID: 1131590960}
@@ -9886,7 +9886,7 @@ MonoBehaviour:
   wrongBinSound: {fileID: 8300000, guid: 7a1d5626fc19a124f9f4717ad8360766, type: 3}
   levelCompleteSound: {fileID: 8300000, guid: 780f87791c15ee744b0e5e54b7802f7b, type: 3}
   coinSprite: {fileID: 8498979353241566375, guid: e1ac715cff6445e40a8ac9e509dadd92, type: 3}
-  nextLevelSceneName: Level2Introduction
+  nextLevelSceneName: Level2Intro
   oldSortingPanel: {fileID: 0}
   displayScaleMultiplier: 1
   inspectRotateSpeed: 35
