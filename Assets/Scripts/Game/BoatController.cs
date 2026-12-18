@@ -33,16 +33,18 @@ public class BoatController : MonoBehaviour
 
         if (Keyboard.current == null) return;
 
-        if (Keyboard.current.wKey.isPressed)
+        // Forward / Backward (W/S or Up/Down Arrow Keys)
+        if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)
             moveInput = 1f;
 
-        if (Keyboard.current.sKey.isPressed)
+        if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)
             moveInput = -1f;
 
-        if (Keyboard.current.aKey.isPressed)
+        // Turn Left / Right (A/D or Left/Right Arrow Keys)
+        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
             turnInput = -1f;
 
-        if (Keyboard.current.dKey.isPressed)
+        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
             turnInput = 1f;
     }
 
