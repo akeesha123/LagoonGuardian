@@ -35,7 +35,11 @@ public class HandoverManager : MonoBehaviour
     {
         handoverPrompt.gameObject.SetActive(false);
         handoverMessage.gameObject.SetActive(false);
-        sortingPanel.SetActive(false);
+        if (sortingPanel != null)
+        {
+            sortingPanel.SetActive(false);
+        }
+
     }
 
     void Update()
@@ -171,7 +175,10 @@ public class HandoverManager : MonoBehaviour
         yield return new WaitForSeconds(2f);
 
         handoverMessage.gameObject.SetActive(false);
-        sortingPanel.SetActive(true);
+        if (sortingPanel != null)
+        {
+            sortingPanel.SetActive(false);
+        }
 
         SortingManager sorting =
             FindFirstObjectByType<SortingManager>();

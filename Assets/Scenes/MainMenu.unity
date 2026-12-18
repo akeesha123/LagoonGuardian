@@ -413,7 +413,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 607180325}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 965751148}
+        m_TargetAssemblyTypeName: MainMenuButtonsController, Assembly-CSharp
+        m_MethodName: OpenAbout
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &607180325
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -613,7 +625,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 701904837}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 965751148}
+        m_TargetAssemblyTypeName: MainMenuButtonsController, Assembly-CSharp
+        m_MethodName: ExitGame
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &701904837
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1055,6 +1079,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 943837382}
   m_CullTransparentMesh: 1
+--- !u!1 &965751146
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 965751147}
+  - component: {fileID: 965751148}
+  m_Layer: 0
+  m_Name: MainMenuButtonsController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &965751147
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965751146}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 237.75002, y: 190.81033, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &965751148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965751146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 336b6af59b9c47d418a6a726a19d5d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenuButtonsController
+  aboutTitle: ABOUT LAGOON GUARDIAN
+  aboutBody: "<b><color=#FFD54F>PROTECT NATURE  \u2022  RESTORE LIFE</color></b>\n\nLagoon Guardian is an educational recycling game designed to raise awareness about lagoon pollution and proper waste sorting.\n\n<color=#4FC3F7><b>KEY FEATURES</b></color>\n  \u2022  Collect floating waste from the lagoon\n  \u2022  Sort items into Plastic, Metal, and General bins\n  \u2022  Learn recycling habits through fun, timed levels\n\n<color=#81C784><b>Version:</b></color> 1.0"
 --- !u!1 &1032928662
 GameObject:
   m_ObjectHideFlags: 0
@@ -1605,7 +1675,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1861851888}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2084362953}
+        m_TargetAssemblyTypeName: HowToPlayController, Assembly-CSharp
+        m_MethodName: OpenHowToPlay
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1861851888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2012,6 +2094,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2084362951
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2084362952}
+  - component: {fileID: 2084362953}
+  m_Layer: 0
+  m_Name: HowToPlayController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2084362952
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084362951}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 237.75002, y: 190.81033, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2084362953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084362951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdf3cc6af108f4843a7d5f2ae6e808f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HowToPlayController
+  levels:
+  - levelTitle: LEVEL 1
+    instructions: "<b><color=#FFD54F>MISSION: CLEAN & SORT THE LAGOON</color></b>\n\n\u2022  <b>Collect Rubbish:</b> Move around the lagoon and collect floating waste to earn <b>+5 Coins</b> for each item.\n\n\u2022  <b>Sort the Waste:</b> When sorting starts, place each item into the correct recycling bin:\n     - <color=#4FC3F7><b>Plastic Bin</b></color>: Bottles & Bags\n     - <color=#FF8A80><b>Metal Bin</b></color>: Tins & Cans\n     - <color=#81C784><b>General Bin</b></color>: Paper Cups & Waste\n\n\u2022  <b>Scoring:</b> Correct bin = <b><color=#81C784>+5 Marks</color></b>   |   Wrong bin = <b><color=#FF5252>-5 Marks</color></b>\n\n\u2022  <b>Lives & Time:</b> You have <b>3 Hearts</b> and <b>4 Minutes</b>. Avoid hazards\u2014losing a heart costs <b>-5 Marks</b>!\n\n\u2022  <b>Speed Up:</b> Click the <b>SPEED</b> button (or press <b>F</b>) to toggle 1x / 2x / 3x."
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2020,3 +2149,5 @@ SceneRoots:
   - {fileID: 787052981}
   - {fileID: 1032928666}
   - {fileID: 365268435}
+  - {fileID: 2084362952}
+  - {fileID: 965751147}

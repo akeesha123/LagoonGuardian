@@ -601,7 +601,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1152582289}
         m_TargetAssemblyTypeName: IntroVideoController, Assembly-CSharp
-        m_MethodName: SkipIntroduction
+        m_MethodName: SkipVideo
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -881,8 +881,8 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1229702973}
   - {fileID: 1805773040}
+  - {fileID: 1229702973}
   - {fileID: 1434432734}
   - {fileID: 337719993}
   - {fileID: 872895143}
@@ -941,8 +941,8 @@ VideoPlayer:
   m_EnabledAudioTracks: 01o
   m_DirectAudioMutes: 00o
   m_ControlledAudioTrackCount: 1
-  m_PlayOnAwake: 0
-  m_SkipOnDrop: 1
+  m_PlayOnAwake: 1
+  m_SkipOnDrop: 0
   m_Looping: 0
   m_WaitForFirstFrame: 1
   m_FrameReadyEventEnabled: 0
@@ -975,9 +975,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntroVideoController
   videoPlayer: {fileID: 1152582287}
-  skipButton: {fileID: 872895144}
-  continueButton: {fileID: 337719994}
-  coverImage: {fileID: 1805773041}
+  nextSceneName: StartQuestion
 --- !u!1 &1229702972
 GameObject:
   m_ObjectHideFlags: 0

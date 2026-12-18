@@ -56,6 +56,7 @@ public class Level1InstructionController : MonoBehaviour
     public void StartGameplay()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Lagoon_Level1_New");
+        SceneManager.LoadScene("Lagoon_Level1");
+
     }
 }

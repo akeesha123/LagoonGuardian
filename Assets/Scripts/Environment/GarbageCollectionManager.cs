@@ -1,102 +1,95 @@
 using UnityEngine;
 using TMPro;
-using System.Collections;
 
 public class GarbageCollectionManager : MonoBehaviour
 {
-    public TMP_Text garbageCounter;
-    public TMP_Text collectionMessage;
-    public Transform bagDropPoint;
+    public static GarbageCollectionManager Instance { get; private set; }
 
-    public int total = 10;
+    [Header("Collection Settings")]
+    public int totalGarbage = 10;
+    public int collectedGarbage = 0;
+    public int marksPerRubbish = 5;
 
-    private int collected = 0;
+    // Compatibility properties for WaterCleaningEffect.cs
+    public int Collected => collectedGarbage;
+    public int total => totalGarbage;
 
-    public bool AllCollected => collected >= total;
-    public bool CanCollect => collected < total;
-    public int Collected => collected;
+    [Header("UI")]
+    public TMP_Text garbageCounterText;
+
+    [Header("Optional: Handover Integration")]
+    public HandoverManager handoverManager;
+
+    public bool AllCollected => collectedGarbage >= totalGarbage;
+
+    // Added for GarbageItem.cs
+    public bool CanCollect => !AllCollected;
+
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
 
     void Start()
     {
-        UpdateCounter();
-
-        if (collectionMessage != null)
-            collectionMessage.gameObject.SetActive(false);
+        UpdateCounterUI();
     }
 
-    public void CollectGarbage(string itemName, GameObject garbage)
+    // 1-argument version
+    public void CollectGarbage(GameObject garbageObject = null)
     {
-        if (!CanCollect || garbage == null)
+        CollectGarbageInternal(garbageObject, "");
+    }
+
+    // 2-argument overload for GarbageItem.cs (GameObject + string name/category)
+    public void CollectGarbage(GameObject garbageObject, string itemName)
+    {
+        CollectGarbageInternal(garbageObject, itemName);
+    }
+
+    // 2-argument overload just in case GarbageItem passes (string, GameObject)
+    public void CollectGarbage(string itemName, GameObject garbageObject)
+    {
+        CollectGarbageInternal(garbageObject, itemName);
+    }
+
+    private void CollectGarbageInternal(GameObject garbageObject, string itemName)
+    {
+        if (AllCollected)
             return;
 
-        collected++;
-        UpdateCounter();
+        collectedGarbage++;
 
-        if (collectionMessage != null)
+        if (garbageObject != null)
+            garbageObject.SetActive(false);
+
+        UpdateCounterUI();
+
+        if (!string.IsNullOrEmpty(itemName))
+            Debug.Log("Collected: " + itemName);
+
+        if (ScoreManager.Instance != null)
         {
-            StopAllCoroutines();
-            StartCoroutine(ShowMessage(itemName + " Collected!"));
+            ScoreManager.Instance.AddCollectMarks(marksPerRubbish);
         }
 
-        StartCoroutine(MoveGarbageIntoBag(garbage));
-    }
-
-    void UpdateCounter()
-    {
-        garbageCounter.text = "GARBAGE: " + collected + " / " + total;
-    }
-    IEnumerator MoveGarbageIntoBag(GameObject garbage)
-    {
-        if (bagDropPoint == null)
+        if (AllCollected)
         {
-            garbage.SetActive(false);
-            yield break;
+            Debug.Log("All rubbish collected! Head to the recycling worker.");
         }
-
-        Vector3 startPosition = garbage.transform.position;
-        Vector3 startScale = garbage.transform.localScale;
-
-        Quaternion startRotation = garbage.transform.rotation;
-
-        float duration = 1.2f;
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-
-            float t = elapsed / duration;
-
-            // Move towards the bag
-            garbage.transform.position = Vector3.Lerp(
-                startPosition,
-                bagDropPoint.position,
-                t
-            );
-
-            // Rotate while moving
-            garbage.transform.rotation =
-                startRotation * Quaternion.Euler(0, t * 360f, 0);
-
-            // Shrink gradually
-            garbage.transform.localScale = Vector3.Lerp(
-                startScale,
-                Vector3.zero,
-                t
-            );
-
-            yield return null;
-        }
-
-        garbage.SetActive(false);
     }
-    IEnumerator ShowMessage(string message)
+
+    public void UpdateCounterUI()
     {
-        collectionMessage.gameObject.SetActive(true);
-        collectionMessage.text = message;
-
-        yield return new WaitForSeconds(2f);
-
-        collectionMessage.gameObject.SetActive(false);
+        if (garbageCounterText != null)
+        {
+            garbageCounterText.text = $"RUBBISH: {collectedGarbage}/{totalGarbage}";
+        }
     }
 }

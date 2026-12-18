@@ -1,62 +1,54 @@
 using UnityEngine;
-using UnityEngine.Video;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Video;
 
 public class IntroVideoController : MonoBehaviour
 {
+    [Header("Video Setup")]
     public VideoPlayer videoPlayer;
-    public Button skipButton;
-    public Button continueButton;
-    public Image coverImage;
-    void Start()
-    {
-        coverImage.gameObject.SetActive(true);
-        continueButton.gameObject.SetActive(false);
 
-        videoPlayer.playOnAwake = false;
-        videoPlayer.waitForFirstFrame = true;
+    [Header("Scene Flow")]
+    public string nextSceneName = "Lagoon_Level1_New";
 
-        videoPlayer.prepareCompleted += OnVideoPrepared;
-        videoPlayer.loopPointReached += OnVideoFinished;
+    private bool hasTransitioned = false;
 
-        videoPlayer.Prepare();
-    }
-
-    void OnVideoPrepared(VideoPlayer vp)
-    {
-        coverImage.gameObject.SetActive(false);
-        videoPlayer.Play();
-    }
-
-    void OnVideoFinished(VideoPlayer vp)
-    {
-        ShowContinueButton();
-    }
-
-    public void SkipIntroduction()
-    {
-        videoPlayer.Stop();
-        ShowContinueButton();
-    }
-
-    void ShowContinueButton()
-    {
-        skipButton.gameObject.SetActive(false);
-        continueButton.gameObject.SetActive(true);
-    }
-
-    public void ContinueToQuestion()
-    {
-        SceneManager.LoadScene("StartQuestion");
-    }
-
-    void OnDestroy()
+    private void Start()
     {
         if (videoPlayer != null)
         {
-            videoPlayer.prepareCompleted -= OnVideoPrepared;
+            videoPlayer.loopPointReached += OnVideoFinished;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (videoPlayer != null)
+        {
             videoPlayer.loopPointReached -= OnVideoFinished;
         }
+    }
+
+    private void OnVideoFinished(VideoPlayer vp)
+    {
+        LoadNextScene();
+    }
+
+    // Call this from your Skip Button OnClick() event
+    public void SkipVideo()
+    {
+        if (videoPlayer != null && videoPlayer.isPlaying)
+        {
+            videoPlayer.Stop();
+        }
+
+        LoadNextScene();
+    }
+
+    private void LoadNextScene()
+    {
+        if (hasTransitioned) return;
+        hasTransitioned = true;
+
+        SceneManager.LoadScene(nextSceneName);
     }
 }
