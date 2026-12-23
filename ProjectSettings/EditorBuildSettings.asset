@@ -26,5 +26,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Lagoon_Level2 1.unity
     guid: bbdee97f06274e64e9fd70fc58ab2475
+  - enabled: 1
+    path: Assets/Scenes/Level3Intro.unity
+    guid: 46faa17f7d81b4848ae3671a66b4ff30
+  - enabled: 1
+    path: Assets/Scenes/Lagoon_Level3.unity
+    guid: db39eb58372bada4e88463c66ed16b36
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
