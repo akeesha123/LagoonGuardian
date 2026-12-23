@@ -14556,7 +14556,7 @@ MonoBehaviour:
   maxLives: 3
   obstaclePenalty: 5
   obstacleHitCooldown: 0.8
-  targetRubbishCount: 20
+  targetRubbishCount: 5
   timeLimitSeconds: 180
   heartSprite: {fileID: 0}
   activeHeartColor: {r: 0.95, g: 0.16, b: 0.24, a: 1}
