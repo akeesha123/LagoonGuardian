@@ -11466,7 +11466,7 @@ MonoBehaviour:
   sortDropSoundVolume: 0.9
   autoProceedFromSummary: 0
   summaryAutoDelaySeconds: 3
-  nextLevelSceneName: Lagoon_Level3
+  nextLevelSceneName: Level3Intro
   videoScreenObject: {fileID: 0}
   recycleVideoPlayer: {fileID: 0}
   stretchVideoToFullScreen: 1
@@ -14582,7 +14582,7 @@ MonoBehaviour:
   sortDropSoundVolume: 0.9
   autoProceedFromSummary: 0
   summaryAutoDelaySeconds: 3
-  nextLevelSceneName: Lagoon_Level3
+  nextLevelSceneName: Level3Intro
   videoScreenObject: {fileID: 726945160}
   recycleVideoPlayer: {fileID: 726945162}
   stretchVideoToFullScreen: 1
@@ -18727,7 +18727,7 @@ MonoBehaviour:
   sortDropSoundVolume: 0.9
   autoProceedFromSummary: 0
   summaryAutoDelaySeconds: 3
-  nextLevelSceneName: Lagoon_Level3
+  nextLevelSceneName: Level3Intro
   videoScreenObject: {fileID: 0}
   recycleVideoPlayer: {fileID: 0}
   stretchVideoToFullScreen: 1
